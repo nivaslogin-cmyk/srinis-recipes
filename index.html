@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1A1A1A">
+<title>Srini's Recipes</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#C9A84C;--gold-d:#9A7A2E;--ink:#1A1A1A;--stone:#F5F0E8;--stone-d:#E8DFC8;--stone-x:#C8B99A;--muted:#6B5E4A;--err:#B3261E;--ok:#2E7D32}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:'DM Sans',sans-serif;background:var(--stone);color:var(--ink);display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+.serif{font-family:'Cormorant Garamond',serif}
+header{background:var(--ink);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--gold-d);flex-shrink:0}
+header h1{font-size:24px;line-height:1}
+header h1 b{color:var(--gold);font-weight:700}
+.hr{display:flex;align-items:center;gap:10px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.dot.off{background:var(--stone-x)}
+.status{font-size:11px;color:var(--stone-x);display:flex;align-items:center;gap:5px}
+button{font-family:inherit;cursor:pointer}
+.gold{background:linear-gradient(135deg,var(--gold),var(--gold-d));color:#111;border:0;border-radius:3px;padding:10px 16px;font-weight:600;font-size:13px}
+.ghost{background:transparent;border:1px solid var(--stone-x);border-radius:3px;padding:10px 16px;font-size:13px;color:var(--muted)}
+.danger{background:transparent;border:1px solid var(--err);color:var(--err);border-radius:3px;padding:10px 16px;font-size:13px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#banner{display:none;background:#FDECEA;color:var(--err);padding:10px 16px;font-size:13px;justify-content:space-between;gap:10px}
+#banner.show{display:flex}
+#banner button{background:none;border:0;color:inherit;font-size:18px}
+#login{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:14px}
+#login h2{font-size:40px}
+#login p{color:var(--muted);max-width:320px;line-height:1.5}
+#app{display:none;flex:1;min-height:0;flex-direction:column}
+.bar{background:#fff;border-bottom:1px solid var(--stone-d);padding:10px 16px;display:grid;gap:8px;flex-shrink:0}
+.row{display:flex;gap:8px}
+.bar input,.bar select,.f input,.f select,.f textarea{border:1px solid var(--stone-x);border-radius:3px;padding:9px 11px;font:inherit;font-size:14px;background:#fff;color:var(--ink);width:100%}
+.bar input[type=search]{flex:1}
+.bar select{width:auto;flex:1}
+main{flex:1;overflow-y:auto;padding:16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;align-content:start}
+.card{background:#fff;border:1px solid var(--stone-d);border-radius:3px;overflow:hidden;cursor:pointer;text-align:left;padding:0;display:block;width:100%}
+.card .h{height:72px;display:flex;align-items:center;justify-content:center;font-size:34px}
+.card .b{padding:10px 12px}
+.card h3{font-size:17px;line-height:1.25;margin-bottom:4px}
+.card .m{font-size:12px;color:var(--muted)}
+.empty{grid-column:1/-1;text-align:center;padding:50px 16px}
+.empty h2{font-size:28px;margin-bottom:6px}
+.empty p{color:var(--muted);margin-bottom:16px}
+.empty .gold{margin:4px}
+.sheet{position:fixed;inset:0;background:#fff;overflow-y:auto;z-index:20;display:none;padding-bottom:env(safe-area-inset-bottom)}
+.sheet.show{display:block}
+@media(min-width:760px){.sheet{left:auto;width:520px;border-left:1px solid var(--stone-d);box-shadow:-12px 0 30px rgba(0,0,0,.12)}}
+.dh{padding:calc(20px + env(safe-area-inset-top)) 20px 20px;color:#fff}
+.dh h2{font-size:30px;line-height:1.15;margin:6px 0}
+.dh .x{background:rgba(0,0,0,.25);color:#fff;border:0;border-radius:50%;width:36px;height:36px;font-size:20px}
+.stats{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;font-size:13px}
+.db{padding:20px}
+.db h4{font-size:12px;letter-spacing:.12em;color:var(--gold-d);margin:18px 0 8px}
+.db li{list-style:none;padding:8px 0;border-bottom:1px solid var(--stone-d);font-size:15px;line-height:1.5}
+.db ol li{list-style:decimal inside;font-family:'Cormorant Garamond',serif;font-size:18px;line-height:1.6}
+.acts{display:flex;gap:10px;margin-top:22px}
+.f{padding:20px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.f label{display:grid;gap:4px;font-size:12px;font-weight:600;color:var(--gold-d)}
+.f .w{grid-column:span 2}
+.f textarea{min-height:110px;resize:vertical}
+.f .acts{grid-column:span 2}
+.f .acts button{flex:1}
+</style>
+</head>
+<body>
+<header>
+  <h1 class="serif">Srini's <b>Recipes</b></h1>
+  <div class="hr">
+    <span class="status"><span class="dot" id="dot"></span><span id="st">Synced</span></span>
+    <button class="ghost" id="out" style="display:none;padding:6px 10px;color:#fff;border-color:#555">Sign out</button>
+  </div>
+</header>
+<div id="banner"><span id="bmsg"></span><button id="bx" aria-label="Dismiss">×</button></div>
+
+<section id="login">
+  <h2 class="serif">Your recipes, everywhere</h2>
+  <p>Sign in with Google to open your personal recipe library on any device.</p>
+  <button class="gold" id="in">Sign in with Google</button>
+</section>
+
+<section id="app">
+  <div class="bar">
+    <div class="row"><input type="search" id="q" placeholder="Search titles and descriptions"><button class="gold" id="add">Add recipe</button></div>
+    <div class="row">
+      <select id="fc" aria-label="Category"></select>
+      <select id="fd" aria-label="Difficulty"><option value="">Any difficulty</option><option>Easy</option><option>Medium</option><option>Hard</option></select>
+      <select id="ft" aria-label="Total time"><option value="">Any time</option><option value="30">Up to 30 min</option><option value="60">Up to 1 hour</option><option value="120">Up to 2 hours</option></select>
+      <select id="fs" aria-label="Sort"><option value="new">Newest</option><option value="title">Title</option><option value="time">Time</option><option value="serv">Servings</option></select>
+    </div>
+  </div>
+  <main id="grid"></main>
+</section>
+
+<div class="sheet" id="detail"></div>
+<div class="sheet" id="edit"></div>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {initializeFirestore,persistentLocalCache,collection,doc,onSnapshot,setDoc,deleteDoc,writeBatch} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDup-afgCQorprAIldE3WiEKsruhUdeocI",
+  authDomain: "gen-lang-client-0123071804.firebaseapp.com",
+  projectId: "gen-lang-client-0123071804",
+  storageBucket: "gen-lang-client-0123071804.firebasestorage.app",
+  messagingSenderId: "1047399827068",
+  appId: "1:1047399827068:web:a9a7c17193e86a0715ebf9"
+};
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = initializeFirestore(app, {localCache: persistentLocalCache()});
+
+const CATS = ["Baking & Sweets","Sauces & Glazes","Main Course","Appetizer","Breakfast","Soup","Salad","Dessert","Snack","Beverage"];
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const lines = t => t.split("\n").map(s => s.trim()).filter(Boolean);
+
+let uid = null, recipes = [], unsub = null;
+
+const SEED = [
+ {title:"G.F./D.F. Shortbread",category:"Baking & Sweets",emoji:"🍪",color:"#C9A84C",difficulty:"Easy",prepTime:15,cookTime:18,servings:24,description:"Buttery gluten-free, dairy-free shortbread.",
+  ingredients:["225g vegan butter, softened","90g icing sugar, sifted","1 tsp vanilla extract","Pinch of salt","200g gluten-free flour","60g cornflour"],
+  steps:["Preheat oven to 160°C (fan) and line two trays.","Beat vegan butter and icing sugar until pale and fluffy.","Mix in vanilla and salt.","Fold in GF flour and cornflour until a soft dough forms.","Roll to 0.5cm, cut shapes, and chill 15 min.","Bake 16–18 min until just set.","Cool completely on the tray."]},
+ {title:"Samoan Panikeke",category:"Baking & Sweets",emoji:"🍌",color:"#D4813A",difficulty:"Easy",prepTime:10,cookTime:20,servings:9,description:"Fluffy Samoan banana drop doughnuts.",
+  ingredients:["2 cups flour","½ cup sugar","2 tsp baking powder","1 cup water","2 ripe bananas, mashed","1 tsp vanilla","Oil for frying"],
+  steps:["Whisk the dry ingredients.","Stir in water, banana and vanilla until smooth and sticky.","Heat oil to 175°C.","Portion the dough into the oil with two spoons.","Fry 3–4 min per side until golden and floating.","Drain on paper towels. Makes 8–10 pieces."]},
+ {title:"Ham Glaze",category:"Sauces & Glazes",emoji:"🍯",color:"#8B2500",difficulty:"Easy",prepTime:5,cookTime:10,servings:8,description:"Sticky citrus, honey and mustard glaze.",
+  ingredients:["Brown sugar","Pineapple juice","Honey","Orange juice and zest","Lemon juice","Dijon mustard","Whole grain mustard","Ground clove"],
+  steps:["Combine everything in a saucepan.","Simmer until dissolved and slightly thickened.","Brush over the ham during the final roasting."]},
+ {title:"Sugar Cookie Frosting",category:"Baking & Sweets",emoji:"🎨",color:"#C2185B",difficulty:"Easy",prepTime:10,cookTime:0,servings:24,description:"Dairy-free icing for decorating cookies.",
+  ingredients:["Icing sugar","Soy milk","Corn syrup","Vanilla","Food colouring"],
+  steps:["Sift the icing sugar.","Stir in corn syrup and vanilla.","Add soy milk a little at a time to the thickness you want.","Tint with food colouring."]}
+];
+
+function banner(msg){ $("bmsg").textContent = msg; $("banner").classList.add("show"); }
+$("bx").onclick = () => $("banner").classList.remove("show");
+
+function net(){ const on = navigator.onLine; $("dot").classList.toggle("off", !on); $("st").textContent = on ? "Synced" : "Offline"; }
+addEventListener("online", net); addEventListener("offline", net); net();
+
+$("in").onclick = async () => {
+  const p = new GoogleAuthProvider();
+  try { await signInWithPopup(auth, p); }
+  catch (e) {
+    if (e.code === "auth/popup-blocked" || e.code === "auth/operation-not-supported-in-this-environment") signInWithRedirect(auth, p);
+    else if (e.code !== "auth/popup-closed-by-user") banner("Sign-in failed (" + e.code + "). Check that Google sign-in is enabled in Firebase Authentication.");
+  }
+};
+$("out").onclick = () => signOut(auth);
+
+onAuthStateChanged(auth, user => {
+  if (unsub) { unsub(); unsub = null; }
+  uid = user ? user.uid : null;
+  $("login").style.display = user ? "none" : "flex";
+  $("app").style.display = user ? "flex" : "none";
+  $("out").style.display = user ? "" : "none";
+  if (!user) { recipes = []; return; }
+  unsub = onSnapshot(collection(db, "users", uid, "recipes"),
+    snap => { recipes = snap.docs.map(d => ({id: d.id, ...d.data()})); render(); },
+    err => banner("Couldn't load recipes (" + err.code + "). Check your Firestore security rules."));
+});
+
+$("fc").innerHTML = '<option value="">All categories</option>' + CATS.map(c => `<option>${esc(c)}</option>`).join("");
+["q","fc","fd","ft","fs"].forEach(id => $(id).addEventListener("input", render));
+
+function render(){
+  const q = $("q").value.toLowerCase(), c = $("fc").value, d = $("fd").value, t = +$("ft").value, s = $("fs").value;
+  const tot = r => (r.prepTime||0) + (r.cookTime||0);
+  const list = recipes
+    .filter(r => (!c || r.category === c) && (!d || r.difficulty === d) && (!t || tot(r) <= t))
+    .filter(r => (r.title + " " + (r.description||"")).toLowerCase().includes(q))
+    .sort((a,b) => s === "title" ? a.title.localeCompare(b.title) : s === "time" ? tot(a) - tot(b) : s === "serv" ? (b.servings||0) - (a.servings||0) : (b.createdAt||0) - (a.createdAt||0));
+  if (!recipes.length) {
+    $("grid").innerHTML = `<div class="empty"><h2 class="serif">Your library is empty</h2><p>Add your first recipe or load the four from your handwritten notes.</p><button class="gold" id="e1">Create your first recipe</button><button class="ghost" id="e2">Load starter recipes</button></div>`;
+    $("e1").onclick = () => openEdit(); $("e2").onclick = seed; return;
+  }
+  if (!list.length) { $("grid").innerHTML = `<div class="empty"><h2 class="serif">No matches</h2><p>Try a different search or clear a filter.</p></div>`; return; }
+  $("grid").innerHTML = list.map(r => `<button class="card" data-id="${esc(r.id)}"><div class="h" style="background:${esc(r.color||"#C9A84C")}">${esc(r.emoji||"🍽️")}</div><div class="b"><h3 class="serif">${esc(r.title)}</h3><div class="m">${esc(r.category)} · ${tot(r)} min · ${esc(r.difficulty)}</div></div></button>`).join("");
+  $("grid").querySelectorAll(".card").forEach(b => b.onclick = () => openDetail(b.dataset.id));
+}
+
+async function seed(){
+  try {
+    const b = writeBatch(db), now = Date.now();
+    SEED.forEach((r,i) => b.set(doc(collection(db, "users", uid, "recipes")), {...r, createdAt: now - i}));
+    await b.commit();
+  } catch (e) { banner("Couldn't load starter recipes (" + e.code + ")."); }
+}
+
+function openDetail(id){
+  const r = recipes.find(x => x.id === id); if (!r) return;
+  const el = $("detail");
+  el.innerHTML = `<div class="dh" style="background:${esc(r.color||"#C9A84C")}"><button class="x" id="dx" aria-label="Close">×</button><div style="font-size:48px;margin-top:8px">${esc(r.emoji||"🍽️")}</div><h2 class="serif">${esc(r.title)}</h2><div>${esc(r.description||"")}</div><div class="stats"><span>Prep ${r.prepTime||0} min</span><span>Cook ${r.cookTime||0} min</span><span>Serves ${r.servings||"-"}</span><span>${esc(r.difficulty)}</span><span>${esc(r.category)}</span></div></div>
+  <div class="db"><h4>INGREDIENTS</h4><ul>${(r.ingredients||[]).map(i => `<li>${esc(i)}</li>`).join("")}</ul><h4>METHOD</h4><ol>${(r.steps||[]).map(i => `<li>${esc(i)}</li>`).join("")}</ol>
+  <div class="acts"><button class="gold" id="de">Edit</button><button class="danger" id="dd">Delete</button></div></div>`;
+  el.classList.add("show");
+  $("dx").onclick = () => el.classList.remove("show");
+  $("de").onclick = () => { el.classList.remove("show"); openEdit(r); };
+  $("dd").onclick = async () => {
+    if (!confirm("Delete \"" + r.title + "\"?")) return;
+    try { await deleteDoc(doc(db, "users", uid, "recipes", r.id)); el.classList.remove("show"); }
+    catch (e) { banner("Couldn't delete (" + e.code + ")."); }
+  };
+}
+
+function openEdit(r){
+  r = r || {};
+  const el = $("edit");
+  const v = k => esc(r[k] ?? "");
+  el.innerHTML = `<div class="f">
+  <label class="w">Title<input id="t" value="${v("title")}"></label>
+  <label>Emoji<input id="em" value="${esc(r.emoji||"🍽️")}"></label>
+  <label>Card colour<input id="co" type="color" value="${esc(r.color||"#C9A84C")}" style="height:40px;padding:3px"></label>
+  <label>Category<select id="ca">${CATS.map(c => `<option${c === r.category ? " selected" : ""}>${esc(c)}</option>`).join("")}</select></label>
+  <label>Difficulty<select id="di">${["Easy","Medium","Hard"].map(c => `<option${c === r.difficulty ? " selected" : ""}>${c}</option>`).join("")}</select></label>
+  <label>Prep (min)<input id="pr" type="number" min="0" value="${v("prepTime")}"></label>
+  <label>Cook (min)<input id="ck" type="number" min="0" value="${v("cookTime")}"></label>
+  <label class="w">Servings<input id="sv" type="number" min="1" value="${v("servings")}"></label>
+  <label class="w">Description<input id="ds" value="${v("description")}"></label>
+  <label class="w">Ingredients (one per line)<textarea id="ig">${esc((r.ingredients||[]).join("\n"))}</textarea></label>
+  <label class="w">Steps (one per line)<textarea id="sp">${esc((r.steps||[]).join("\n"))}</textarea></label>
+  <div class="acts"><button class="gold" id="sv2">Save recipe</button><button class="ghost" id="cx">Cancel</button></div></div>`;
+  el.classList.add("show");
+  $("cx").onclick = () => el.classList.remove("show");
+  $("sv2").onclick = async () => {
+    const title = $("t").value.trim();
+    if (!title) { banner("Add a title before saving."); return; }
+    const data = {title, emoji:$("em").value||"🍽️", color:$("co").value, category:$("ca").value, difficulty:$("di").value,
+      prepTime:+$("pr").value||0, cookTime:+$("ck").value||0, servings:+$("sv").value||1, description:$("ds").value.trim(),
+      ingredients:lines($("ig").value), steps:lines($("sp").value), createdAt:r.createdAt||Date.now()};
+    try { await setDoc(r.id ? doc(db, "users", uid, "recipes", r.id) : doc(collection(db, "users", uid, "recipes")), data); el.classList.remove("show"); }
+    catch (e) { banner("Couldn't save (" + e.code + ")."); }
+  };
+}
+$("add").onclick = () => openEdit();
+</script>
+</body>
+</html>
