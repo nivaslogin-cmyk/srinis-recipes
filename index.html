@@ -25,7 +25,7 @@ button{font-family:inherit;cursor:pointer}
 .danger{background:transparent;border:1px solid var(--err);color:var(--err);border-radius:3px;padding:10px 16px;font-size:13px}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 #banner{display:none;background:#FDECEA;color:var(--err);padding:10px 16px;font-size:13px;justify-content:space-between;gap:10px}
-#banner.show{display:flex}
+#banner.show{display:flex;position:fixed;left:0;right:0;top:0;z-index:40}
 #banner button{background:none;border:0;color:inherit;font-size:18px}
 #login{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:14px}
 #login h2{font-size:40px}
@@ -70,7 +70,7 @@ main{flex:1;overflow-y:auto;padding:16px;display:grid;grid-template-columns:repe
 <header>
   <h1 class="serif">Srini's <b>Recipes</b></h1>
   <div class="hr">
-    <span class="status"><span class="dot" id="dot"></span><span id="st">Synced</span></span>
+    <span class="status"><span class="dot" id="dot"></span><span id="st">Online</span></span>
     <button class="ghost" id="out" style="display:none;padding:6px 10px;color:#fff;border-color:#555">Sign out</button>
   </div>
 </header>
@@ -121,7 +121,7 @@ const app = initializeApp(firebaseConfig);
 if (RECAPTCHA_SITE_KEY) initializeAppCheck(app, {provider: new ReCaptchaEnterpriseProvider(RECAPTCHA_SITE_KEY), isTokenAutoRefreshEnabled: true});
 const model = getGenerativeModel(getAI(app, {backend: new GoogleAIBackend()}), {model: "gemini-3.5-flash-lite", generationConfig: {responseMimeType: "application/json"}});
 const auth = getAuth(app);
-const db = initializeFirestore(app, {localCache: persistentLocalCache()});
+const db = initializeFirestore(app, {localCache: persistentLocalCache()}, "ai-studio-f793c310-ef34-44af-b670-240085278972");
 
 const CATS = ["Baking & Sweets","Sauces & Glazes","Main Course","Appetizer","Breakfast","Soup","Salad","Dessert","Snack","Beverage"];
 const $ = id => document.getElementById(id);
@@ -148,7 +148,7 @@ const SEED = [
 function banner(msg){ $("bmsg").textContent = msg; $("banner").classList.add("show"); }
 $("bx").onclick = () => $("banner").classList.remove("show");
 
-function net(){ const on = navigator.onLine; $("dot").classList.toggle("off", !on); $("st").textContent = on ? "Synced" : "Offline"; }
+function net(){ const on = navigator.onLine; $("dot").classList.toggle("off", !on); $("st").textContent = on ? "Online" : "Offline"; }
 addEventListener("online", net); addEventListener("offline", net); net();
 
 $("in").onclick = async () => {
