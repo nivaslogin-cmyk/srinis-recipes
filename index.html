@@ -99,9 +99,15 @@ main{flex:1;overflow-y:auto;padding:16px;display:grid;grid-template-columns:repe
 <div class="sheet" id="edit"></div>
 
 <script type="module">
-import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {initializeFirestore,persistentLocalCache,collection,doc,onSnapshot,setDoc,deleteDoc,writeBatch} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {initializeApp} from "https://www.gstatic.com/firebasejs/12.17.0/firebase-app.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/12.17.0/firebase-auth.js";
+import {initializeFirestore,persistentLocalCache,collection,doc,onSnapshot,setDoc,deleteDoc,writeBatch} from "https://www.gstatic.com/firebasejs/12.17.0/firebase-firestore.js";
+
+import {initializeAppCheck,ReCaptchaEnterpriseProvider} from "https://www.gstatic.com/firebasejs/12.17.0/firebase-app-check.js";
+import {getAI,getGenerativeModel,GoogleAIBackend} from "https://www.gstatic.com/firebasejs/12.17.0/firebase-ai.js";
+
+// Paste your reCAPTCHA Enterprise site key between the quotes
+const RECAPTCHA_SITE_KEY = "6Le0S1QuAAAAAHqgJiPXJwXMXlhfwA8tbvoZmdnO";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDup-afgCQorprAIldE3WiEKsruhUdeocI",
@@ -112,6 +118,8 @@ const firebaseConfig = {
   appId: "1:1047399827068:web:a9a7c17193e86a0715ebf9"
 };
 const app = initializeApp(firebaseConfig);
+if (RECAPTCHA_SITE_KEY) initializeAppCheck(app, {provider: new ReCaptchaEnterpriseProvider(RECAPTCHA_SITE_KEY), isTokenAutoRefreshEnabled: true});
+const model = getGenerativeModel(getAI(app, {backend: new GoogleAIBackend()}), {model: "gemini-3.5-flash-lite", generationConfig: {responseMimeType: "application/json"}});
 const auth = getAuth(app);
 const db = initializeFirestore(app, {localCache: persistentLocalCache()});
 
@@ -213,6 +221,8 @@ function openEdit(r){
   const el = $("edit");
   const v = k => esc(r[k] ?? "");
   el.innerHTML = `<div class="f">
+  <label class="w">Fill from a photo<input id="ph" type="file" accept="image/*"></label>
+  <div class="w" id="phs" style="font-size:13px;color:var(--muted)" aria-live="polite"></div>
   <label class="w">Title<input id="t" value="${v("title")}"></label>
   <label>Emoji<input id="em" value="${esc(r.emoji||"🍽️")}"></label>
   <label>Card colour<input id="co" type="color" value="${esc(r.color||"#C9A84C")}" style="height:40px;padding:3px"></label>
@@ -227,6 +237,7 @@ function openEdit(r){
   <div class="acts"><button class="gold" id="sv2">Save recipe</button><button class="ghost" id="cx">Cancel</button></div></div>`;
   el.classList.add("show");
   $("cx").onclick = () => el.classList.remove("show");
+  $("ph").onchange = e => readPhoto(e.target.files[0]);
   $("sv2").onclick = async () => {
     const title = $("t").value.trim();
     if (!title) { banner("Add a title before saving."); return; }
@@ -238,6 +249,50 @@ function openEdit(r){
   };
 }
 $("add").onclick = () => openEdit();
+
+async function photoPart(file){
+  const img = await createImageBitmap(file);
+  const k = Math.min(1, 2000 / Math.max(img.width, img.height));
+  const c = document.createElement("canvas");
+  c.width = img.width * k; c.height = img.height * k;
+  c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+  return {inlineData: {mimeType: "image/jpeg", data: c.toDataURL("image/jpeg", .85).split(",")[1]}};
+}
+
+function fill(r){
+  const set = (id, val) => $(id).value = val ?? "";
+  set("t", r.title); set("ds", r.description);
+  set("ig", (r.ingredients||[]).join("\n")); set("sp", (r.steps||[]).join("\n"));
+  set("pr", r.prepTime); set("ck", r.cookTime); set("sv", r.servings);
+  if (r.emoji) set("em", r.emoji);
+  if (CATS.includes(r.category)) set("ca", r.category);
+  if (["Easy","Medium","Hard"].includes(r.difficulty)) set("di", r.difficulty);
+}
+
+async function readPhoto(file){
+  if (!file) return;
+  const status = $("phs");
+  status.textContent = "Reading your photo…";
+  try {
+    const prompt = `Transcribe every recipe in this photo. Return a JSON array of objects with: title, emoji, category (one of: ${CATS.join(", ")}), difficulty (Easy, Medium or Hard), prepTime (minutes), cookTime (minutes), servings, description, ingredients (strings), steps (strings). Copy quantities and wording exactly as written. Never invent quantities, steps, times or servings: use null or an empty list when they are not written.`;
+    const res = await model.generateContent([prompt, await photoPart(file)]);
+    const list = [].concat(JSON.parse(res.response.text()));
+    if (!status.isConnected) return;
+    if (!list.length) { status.textContent = "No recipe found. Try a clearer photo."; return; }
+    fill(list[0]);
+    status.textContent = "Check every quantity against your photo, then save.";
+    if (list.length > 1) {
+      status.textContent = `Found ${list.length} recipes. Tap one, check it and save it. To add another, open Add recipe and choose the photo again. `;
+      list.forEach(r => {
+        const b = document.createElement("button");
+        b.className = "ghost"; b.textContent = r.title || "Untitled"; b.onclick = () => fill(r);
+        status.append(b);
+      });
+    }
+  } catch (e) {
+    status.textContent = "Couldn't read the photo: " + e.message;
+  }
+}
 </script>
 </body>
 </html>
