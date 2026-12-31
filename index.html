@@ -36,7 +36,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .bar input,.bar select,.f input,.f select,.f textarea{border:1px solid var(--stone-x);border-radius:3px;padding:9px 11px;font:inherit;font-size:14px;background:#fff;color:var(--ink);width:100%}
 .bar input[type=search]{flex:1}
 .bar select{width:auto;flex:1}
-main{flex:1;overflow-y:auto;padding:16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;align-content:start}
+main{flex:1;overflow-y:auto;padding:16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;align-content:start;grid-auto-rows:max-content;min-height:0}
+.bar{grid-template-columns:minmax(0,1fr)}
+.bar .row{flex-wrap:wrap;min-width:0}
+.bar input[type=search]{min-width:0}
+.bar .row select{flex:1 1 40%;min-width:0}
 .card{background:#fff;border:1px solid var(--stone-d);border-radius:3px;overflow:hidden;cursor:pointer;text-align:left;padding:0;display:block;width:100%}
 .card .h{height:72px;display:flex;align-items:center;justify-content:center;font-size:34px}
 .card .b{padding:10px 12px}
